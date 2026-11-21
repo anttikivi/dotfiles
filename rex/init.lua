@@ -4,6 +4,11 @@ rex.bind("shift+super+j", "pane.focus.down")
 rex.bind("shift+super+k", "pane.focus.up")
 rex.bind("shift+super+l", "pane.focus.right")
 
+rex.bind("ctrl+super+h", "pane.resize", { direction = "left", amount = 5 })
+rex.bind("ctrl+super+j", "pane.resize", { direction = "down", amount = 5 })
+rex.bind("ctrl+super+k", "pane.resize", { direction = "up", amount = 5 })
+rex.bind("ctrl+super+l", "pane.resize", { direction = "right", amount = 5 })
+
 local terminal = "com.superlogical.terminal"
 
 local function block_cwd(block_id)

@@ -35,7 +35,8 @@ rex = {}
 ---Bind a key to an action.
 ---@param key string
 ---@param action string
-function rex.bind(key, action) end
+---@param args? table<string, any> Arguments passed to the action.
+function rex.bind(key, action, args) end
 
 ---Remove a key binding.
 ---@param key string
