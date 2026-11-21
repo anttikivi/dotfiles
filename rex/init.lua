@@ -9,6 +9,8 @@ rex.bind("ctrl+super+j", "pane.resize", { direction = "down", amount = 5 })
 rex.bind("ctrl+super+k", "pane.resize", { direction = "up", amount = 5 })
 rex.bind("ctrl+super+l", "pane.resize", { direction = "right", amount = 5 })
 
+rex.bind("alt+super+,", "client.config.reload")
+
 local terminal = "com.superlogical.terminal"
 
 local function block_cwd(block_id)
