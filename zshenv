@@ -19,4 +19,7 @@ export GCLOUD_SDK_DIR="${HOME}/.local/opt/google-cloud-sdk"
 # "Internal" options
 export PROMPT_ENABLE_GIT_DIRTY=true
 
+# Quick way to get the value to enable Windows stuff in rust-analyzer.
+export RUST_WIN32="x86_64-pc-windows-msvc"
+
 # vi: ft=zsh
