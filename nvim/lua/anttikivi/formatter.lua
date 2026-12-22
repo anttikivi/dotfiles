@@ -179,7 +179,10 @@ function M.init()
             },
             oxfmt = {
                 append_args = function(_, ctx)
-                    local root = vim.fs.root(ctx.dirname, { ".oxfmtrc.json", ".oxfmtrc.jsonc" })
+                    local root = vim.fs.root(
+                        ctx.dirname,
+                        { ".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts", "oxfmt.config.mts" }
+                    )
                     if not root then
                         return { "--config", vim.fs.abspath("~/src/personal/dotfiles/oxfmtrc.json") }
                     end
