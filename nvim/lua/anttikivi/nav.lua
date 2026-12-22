@@ -1,6 +1,6 @@
 local fzf = require("fzf-lua")
 
-fzf.setup({ ui_select = true })
+fzf.setup({ ui_select = {} })
 
 vim.keymap.set("n", "<leader>ff", fzf.files, { desc = "Find files" })
 vim.keymap.set("n", "<leader>fg", fzf.live_grep, { desc = "Live grep" })
