@@ -47,7 +47,7 @@ end
 
 function M.init()
     vim.lsp.enable(M.servers)
-    -- vim.lsp.enable("muon")
+    vim.lsp.enable("tsc")
 
     M.on_attach(function(_, buf)
         -- "gra": vim.lsp.buf.code_action()
