@@ -29,7 +29,7 @@ vim.pack.add({
         version = "v1.10.2",
     },
     "https://github.com/stevearc/conform.nvim",
-    "https://github.com/tpope/vim-vinegar",
+    -- "https://github.com/tpope/vim-vinegar",
 })
 
 vim.filetype.add({

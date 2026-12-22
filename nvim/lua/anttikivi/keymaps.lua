@@ -36,6 +36,9 @@ nnoremap <leader>d "_d
 vnoremap <leader>d "_d
 ]])
 
+-- Open parent directory from any buffer.
+vim.keymap.set("n", "-", "<Plug>(nvim-dir-up)")
+
 -- Clear highlights on search and stop snippets.
 vim.keymap.set({ "i", "n", "s" }, "<esc>", function()
     vim.cmd("noh")
