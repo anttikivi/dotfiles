@@ -46,14 +46,15 @@ for name, linter in pairs(linters) do
 end
 
 lint.linters_by_ft = {
+    astro = { "eslint" },
     -- c = { "clangtidy" },
     -- cpp = { "clangtidy" },
     go = { "golangcilint" },
-    javascript = { "oxlint" },
+    javascript = { "oxlint", "eslint" },
     lua = { "selene" },
     opentofu = { "tofu" },
     ["opentofu-vars"] = { "tofu" },
-    typescript = { "oxlint" },
+    typescript = { "oxlint", "eslint" },
     yaml = { "yamllint" },
     ["yaml.ansible"] = { "ansible_lint" },
 }
