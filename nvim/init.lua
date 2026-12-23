@@ -23,6 +23,10 @@ vim.pack.add({
     "https://github.com/mason-org/mason.nvim",
     "https://github.com/mfussenegger/nvim-lint",
     "https://github.com/neovim/nvim-lspconfig",
+    {
+        src = "https://github.com/nvim-mini/mini.icons",
+        version = "stable",
+    },
     "https://github.com/nvim-treesitter/nvim-treesitter",
     {
         src = "https://github.com/saghen/blink.cmp",
@@ -55,4 +59,5 @@ require("anttikivi.treesitter")
 require("anttikivi.cmp")
 require("anttikivi.nav")
 require("anttikivi.cmds")
+require("anttikivi.ui").init()
 require("anttikivi.colors")
