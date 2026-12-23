@@ -24,7 +24,9 @@ local function add_dir_icons(buf)
 end
 
 function M.init()
-    require("mini.icons").setup()
+    local icons = require("mini.icons")
+    icons.setup()
+    icons.mock_nvim_web_devicons()
 
     vim.api.nvim_create_autocmd("User", {
         group = vim.api.nvim_create_augroup("anttikivi.dir.icons", {}),
