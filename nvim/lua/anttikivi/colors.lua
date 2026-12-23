@@ -1,10 +1,5 @@
 require("auto-dark-mode").setup({ update_interval = 5000 })
-require("catppuccin").setup({
-    flavour = "auto",
-    background = {
-        light = "latte",
-        dark = "mocha",
-    },
-    transparent_background = true,
+require("granite").setup({
+    transparent = true,
 })
-vim.cmd.colorscheme("catppuccin")
+vim.cmd.colorscheme("granite")

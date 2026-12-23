@@ -5,7 +5,7 @@ vim.g.netrw_list_hide = "^\\.DS_Store$"
 vim.g.root_spec = { "lsp", { ".git" }, "cwd" }
 
 vim.opt.rtp:prepend("~/src/personal/substratum.vim")
-vim.opt.rtp:prepend("~/src/personal/granite.vim")
+vim.opt.rtp:prepend("~/src/personal/granite/out/neovim")
 
 vim.opt.autocomplete = false
 vim.opt.clipboard = "unnamedplus"
