@@ -1,0 +1,4 @@
+[dotfiles]
+"~/.zprofile" = "zprofile"
+"~/.zshenv" = "zshenv"
+"~/.zshrc" = "zshrc"
