@@ -38,7 +38,7 @@ zls = "0.16"
 "npm:bash-language-server" = "latest"
 "npm:intelephense" = "latest"
 "npm:typescript" = "7"
-"npm:vim-language-server" = { version = "latest", allow_low_downloads = true }
+"npm:vim-language-server" = { version = "2.3.1", allow_low_downloads = true }
 "npm:vscode-langservers-extracted" = "latest" # HTML and CSS
 "pypi:cmake-language-server" = { version = "latest", python = "3.13", with = [
   "pygls<2",
