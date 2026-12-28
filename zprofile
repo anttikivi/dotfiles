@@ -5,13 +5,12 @@ if [[ -x /opt/homebrew/bin/brew ]]; then
 fi
 
 path=(
-    "${HOME}"/.local/opt/{zls,vim,nvim,composer}/bin(N-/)
+    "${XDG_DATA_HOME}/mise/shims"(N-/)
+    "${HOME}"/.local/opt/{vim,composer}/bin(N-/)
     "${XDG_BIN_HOME}"(N-/)
     "${HOME}/.cargo/bin"(N-/)
     "${GOPATH}/bin"(N-/)
-    "${UV_INSTALL_DIR}"(N-/)
     "${XDG_CONFIG_HOME}/composer/vendor/bin"(N-/)
-    "${HOME}/.local/opt/zig"(N-/)
     $path
     /Applications/Ghostty.app/Contents/MacOS(N-/)
     "${GCLOUD_SDK_DIR}/bin"(N-/)

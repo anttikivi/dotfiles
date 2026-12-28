@@ -9,8 +9,6 @@ export VISUAL="nvim"
 
 export GOPATH="${HOME}/go"
 
-export UV_INSTALL_DIR="${HOME}/.local/opt/uv"
-
 # TODO: See if this could be removed soon.
 export GCLOUD_SDK_DIR="${HOME}/.local/opt/google-cloud-sdk"
 

@@ -12,14 +12,17 @@ setopt SHARE_HISTORY
 HISTSIZE=120000
 SAVEHIST=100000
 
+eval "$("${HOME}/.local/bin/mise" activate zsh)"
+
 completion_dir="${XDG_CACHE_HOME}/zsh/completions"
 [[ -d "${completion_dir}" ]] || mkdir -p -- "${completion_dir}"
-for tool in uv uvx; do
+for tool in mise uv uvx; do
     (( $+commands[$tool] )) || continue
     bin="${commands[$tool]}"
     file="${completion_dir}/_${tool}"
     if [[ ! -s "${file}" || "${file}" -nt "${bin}" || "${file}" -ot "${bin}" ]]; then
         case "${tool}" in
+            mise) mise completion zsh ;;
             uv) uv generate-shell-completion zsh ;;
             uvx) uvx --generate-shell-completion zsh ;;
         esac >| "${file}" && touch -r "${bin}" -- "${file}"
@@ -36,12 +39,8 @@ zstyle ':completion:*' matcher-list 'm:{[:lower:]}={[:upper:][:lower:]}' 'r:|=*'
 # upper case with upper case:
 # zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'
 
-if [[ -r "${HOME}/.local/opt/z/z.sh" ]]; then
-    source "${HOME}/.local/opt/z/z.sh"
-fi
-
-if (( $+commands[fnm] )); then
-    eval "$(fnm env --use-on-cd --shell zsh)"
+if (( $+commands[zoxide] )); then
+    eval "$(zoxide init zsh)"
 fi
 
 # TODO: See if this should be removed soon.
