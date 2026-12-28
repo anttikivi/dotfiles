@@ -1,4 +1,5 @@
 [dotfiles]
+"~/.config/mise/config.toml" = "mise/config.toml"
 "~/.config/nvim" = "nvim"
 
 "~/.gitconfig" = "gitconfig"
@@ -20,3 +21,17 @@
 "~/.zprofile" = "zprofile"
 "~/.zshenv" = "zshenv"
 "~/.zshrc" = "zshrc"
+
+[tasks.format]
+description = "Format the Neovim configuration"
+run = "stylua nvim"
+
+[tasks.lint]
+description = "Check the Neovim configuration"
+run = ["stylua --check nvim", "selene --config nvim/selene.toml nvim"]
+
+# --no-modify-path keeps the installer from editing ~/.zshenv, which links to this
+# repository.
+[tasks.bootstrap]
+description = "Install Rust with rustup"
+run = "[ -x ~/.cargo/bin/rustup ] || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path -c rust-src"

@@ -1,0 +1,70 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+minimum_release_age = "7d"
+
+[settings.go]
+set_gobin = false
+
+[settings.github]
+credential_command = "gh auth token"
+
+[tools]
+# Runtimes
+go = "latest"
+node = "lts"
+uv = "latest"
+zig = "0.16"  # Keep the same version as zls.
+
+# Editor
+neovim = "latest"
+tree-sitter = "latest"
+
+# Infrastructure and sites
+hugo = "latest"
+opentofu = "latest"
+
+# Language servers
+lua-language-server = "latest"
+rust-analyzer = "latest"
+zls = "0.16"
+"github:JCWasmx86/mesonlsp" = "latest"
+"github:clangd/clangd" = "latest"
+"aqua:opentofu/tofu-ls" = "latest"
+"go:golang.org/x/tools/gopls" = "latest"
+"npm:@actions/languageserver" = { version = "latest", allow_low_downloads = true }
+"npm:@ansible/ansible-language-server" = "latest"
+"npm:@astrojs/language-server" = "latest"
+"npm:basedpyright" = "latest"
+"npm:bash-language-server" = "latest"
+"npm:intelephense" = "latest"
+"npm:typescript" = "7"
+"npm:vim-language-server" = { version = "latest", allow_low_downloads = true }
+"npm:vscode-langservers-extracted" = "latest" # HTML and CSS
+"pypi:cmake-language-server" = { version = "latest", python = "3.13", with = [
+  "pygls<2",
+] }
+
+# Formatters, linters and build tools
+cargo-deny = "latest"
+cargo-msrv = "latest"
+gofumpt = "latest"
+golangci-lint = "latest"
+meson = "latest"
+oxfmt = "latest"
+oxlint = "latest"
+prettier = "latest"
+ruff = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+stylua = "latest"
+taplo = "latest"
+yamllint = "latest"
+"aqua:Kampfkarren/selene" = "latest"
+"go:golang.org/x/tools/cmd/goimports" = "latest"
+"pypi:ansible-lint" = { version = "latest", python = "3.13", expose = [
+  "ansible-core",
+] }
+"pypi:clang-format" = "latest"
+"pypi:cmakelang" = { version = "latest", python = "3.13", extras = [
+  "YAML",
+] } # Breaks on Python 3.15.
