@@ -10,7 +10,6 @@ vim.pack.add({
     "https://github.com/folke/lazydev.nvim",
     "https://github.com/ibhagwan/fzf-lua",
     "https://github.com/lewis6991/gitsigns.nvim",
-    "https://github.com/mason-org/mason.nvim",
     "https://github.com/mfussenegger/nvim-lint",
     "https://github.com/neovim/nvim-lspconfig",
     {
@@ -30,6 +29,8 @@ vim.filetype.add({
         h = "c",
         tf = "opentofu",
         tfvars = "opentofu-vars",
+        tofu = "opentofu",
+        tofuvars = "opentofu-vars",
     },
     pattern = {
         [".*/defaults/.*%.ya?ml"] = "yaml.ansible",
@@ -39,15 +40,15 @@ vim.filetype.add({
         [".*/playbook.*%.ya?ml"] = "yaml.ansible",
         [".*/roles/.*/handlers/.*%.ya?ml"] = "yaml.ansible",
         [".*/tasks/.*%.ya?ml"] = "yaml.ansible",
+        [".*/%.github/.*%.ya?ml"] = { "yaml", { priority = 10 } },
     },
 })
 
-require("anttikivi.formatter").init()
+require("anttikivi.formatter")
 require("anttikivi.lsp").init()
 
 vim.diagnostic.config({ virtual_text = true })
 
-require("anttikivi.mason")
 require("anttikivi.linter")
 require("anttikivi.treesitter")
 require("anttikivi.cmp")

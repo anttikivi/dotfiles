@@ -1,119 +1,23 @@
-local ak = require("anttikivi")
 local conform = require("conform")
 
-local M = {}
+local timeout_ms = 3000
 
----@class anttikivi.Formatter
----@field name string
----@field primary? boolean
----@field format fun(bufnr: number)
----@field sources fun(bufnr: number): string[]
----@field priority number
-
----@class anttikivi.ConformFormatter : conform.FormatterConfigOverride
-
-local prettier_require_config = true
-
----@type integer
-M.formatting_timeout_ms = 3000
-
----@type anttikivi.Formatter[]
-M.formatters = {}
-
----Check if a Prettier config exists in the given Conform context.
----@param ctx conform.Context
----@return boolean
-local prettier_has_config = ak.memoize(function(ctx)
-    vim.fn.system({ "prettier", "--find-config-path", ctx.filename })
-    return vim.v.shell_error == 0
-end)
-
----@param buf number?
-local function is_formatter_enabled(buf)
-    buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
-    local gaf = vim.g.autoformat
-    local baf = vim.b[buf].autoformat
-
-    if baf ~= nil then
-        return baf
-    end
-
-    return gaf == nil or gaf
-end
-
----@param buf number?
----@return (anttikivi.Formatter | { active: boolean, resolved: string[] })[]
-local function resolve_formatter(buf)
-    local have_primary = false
-    buf = buf or vim.api.nvim_get_current_buf()
-
-    ---@param formatter anttikivi.Formatter
-    return vim.tbl_map(function(formatter)
-        local sources = formatter.sources(buf)
-        local active = #sources > 0 and (not formatter.primary or not have_primary)
-        have_primary = have_primary or (active and formatter.primary) or false
-
-        return setmetatable({
-            active = active,
-            resolved = sources,
-        }, { __index = formatter })
-    end, M.formatters)
-end
-
----@param opts { force: boolean?, buf: number? }?
-local function format(opts)
-    opts = opts or {}
-
-    local buf = opts.buf or vim.api.nvim_get_current_buf()
-
-    if not ((opts and opts.force) or is_formatter_enabled(buf)) then
-        return
-    end
-
-    local done = false
-
-    for _, formatter in ipairs(resolve_formatter(buf)) do
-        if formatter.active then
-            done = true
-            local ok, err = pcall(formatter.format, buf)
-            if not ok then
-                vim.schedule(function()
-                    vim.notify(string.format("[formatter] %q failed: %s", formatter.name, err), vim.log.levels.ERROR)
-                end)
-            end
-        end
-    end
-
-    if not done and opts and opts.force then
-        vim.notify("[formatter] no formatter available", vim.log.levels.WARN)
-    end
-end
-
----@param buf number
+---@param buf integer
 local function organize_zig_imports(buf)
-    local method = vim.lsp.protocol.Methods.textDocument_codeAction
     local params = {
         textDocument = vim.lsp.util.make_text_document_params(buf),
         range = {
             start = { line = 0, character = 0 },
             ["end"] = { line = 0, character = 0 },
         },
-        context = {
-            diagnostics = {},
-            only = { "source.organizeImports" },
-            triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoked,
-        },
+        context = { diagnostics = {}, only = { "source.organizeImports" } },
     }
 
-    for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf, method = method })) do
-        local response, err = client:request_sync(method, params, M.formatting_timeout_ms, buf)
-        if not response then
-            vim.notify(string.format("[formatter] organizing Zig imports failed: %s", err), vim.log.levels.ERROR)
-        elseif response.err then
-            vim.notify(
-                string.format("[formatter] organizing Zig imports failed: %s", response.err.message),
-                vim.log.levels.ERROR
-            )
+    for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf, name = "zls" })) do
+        local response, err = client:request_sync("textDocument/codeAction", params, timeout_ms, buf)
+        if not response or response.err then
+            local msg = response and response.err.message or err
+            vim.notify("Organizing Zig imports failed: " .. msg, vim.log.levels.ERROR)
         else
             for _, action in ipairs(response.result or {}) do
                 if action.edit then
@@ -124,152 +28,99 @@ local function organize_zig_imports(buf)
     end
 end
 
----Register a "top-level" formatter. These are things like the language server
----client and conform.nvim.
----@param formatter anttikivi.Formatter
-function M.register(formatter)
-    M.formatters[#M.formatters + 1] = formatter
+-- Prettier is used only in the projects that have a config for it.
+local web = { "prettier", "oxfmt", stop_after_first = true }
 
-    table.sort(M.formatters, function(a, b)
-        return a.priority > b.priority
-    end)
-end
+-- The language servers for these reformat the whole file in their own style, so only do it with `:Format`.
+local manual = { lsp_format = "never" }
 
-function M.init()
-    conform.setup({
-        default_format_opts = {
-            timeout_ms = M.formatting_timeout_ms,
-            async = false,
-            quiet = false,
-            lsp_format = "fallback",
-        },
-        formatters_by_ft = {
-            astro = { "prettier" },
-            bash = { "shfmt" },
-            c = { "clang_format" },
-            cmake = { "cmake_format" },
-            cpp = { "clang_format" },
-            css = { "oxfmt", "prettier" },
-            go = { "goimports", "gofumpt" },
-            javascript = { "oxfmt", "prettier" },
-            json = { "oxfmt", "prettier" },
-            jsonc = { "oxfmt", "prettier" },
-            lua = { "stylua" },
-            markdown = { "oxfmt", "prettier" },
-            meson = { "meson" },
-            opentofu = { "tofu_fmt" },
-            ["opentofu-vars"] = { "tofu_fmt" },
-            sh = { "shfmt" },
-            toml = { "taplo" },
-            typescript = { "oxfmt", "prettier" },
-            yaml = { "oxfmt", "prettier" },
-            ["yaml.ansible"] = { "oxfmt", "prettier" },
-            zig = { "zigfmt" },
-        },
-        formatters = {
-            cmake_format = {
-                append_args = function(_, ctx)
-                    local root = vim.fs.root(ctx.dirname, { ".cmake-format.py" })
-                    if not root then
-                        return { "-c", vim.fs.abspath("~/src/personal/dotfiles/cmake-format.py") }
-                    end
-
-                    return {}
-                end,
-            },
-            oxfmt = {
-                append_args = function(_, ctx)
-                    local root = vim.fs.root(
-                        ctx.dirname,
-                        { ".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts", "oxfmt.config.mts" }
-                    )
-                    if not root then
-                        return { "--config", vim.fs.abspath("~/src/personal/dotfiles/oxfmtrc.json") }
-                    end
-
-                    return {}
-                end,
-                condition = function(_, ctx)
-                    return not prettier_has_config(ctx)
-                end,
-            },
-            prettier = {
-                condition = function(_, ctx)
-                    return not prettier_require_config or prettier_has_config(ctx)
-                end,
-            },
-        },
-    })
-
-    M.register({
-        name = "conform.nvim",
-        priority = 100,
-        primary = true,
-        format = function(buf)
-            conform.format({ bufnr = buf })
-        end,
-        sources = function(buf)
-            local result = conform.list_formatters(buf)
-            ---@param v conform.FormatterInfo
-            return vim.tbl_map(function(v)
-                return v.name
-            end, result)
-        end,
-    })
-
-    local formatting_group = vim.api.nvim_create_augroup("formatting", { clear = true })
-    vim.api.nvim_create_autocmd("BufWritePre", {
-        group = formatting_group,
-        pattern = { "*.zig", "*.zon" },
-        callback = function(event)
-            organize_zig_imports(event.buf)
-        end,
-    })
-
-    vim.api.nvim_create_autocmd("BufWritePre", {
-        group = formatting_group,
-        callback = function(event)
-            format({ buf = event.buf })
-        end,
-    })
-
-    vim.api.nvim_create_user_command("Format", function()
-        format({ force = true })
-    end, { desc = "Format selection or buffer" })
-    vim.api.nvim_create_user_command("Fmt", "Format", { desc = "Format selection of buffer" })
-
-    vim.api.nvim_create_user_command("FormatInfo", function()
-        local buf = vim.api.nvim_get_current_buf()
-        local gaf = vim.g.autoformat
-        local baf = vim.b[buf].autoformat
-        local lines = {
-            "# Status",
-            string.format("- [%s] global **%s**", gaf and "x" or " ", gaf and "enabled" or "disabled"),
-            string.format(
-                "- [%s] buffer **%s**",
-                is_formatter_enabled(buf) and "x" or " ",
-                baf == nil and "inherit" or baf and "enabled" or "disabled"
-            ),
-        }
-        local have = false
-
-        for _, formatter in ipairs(resolve_formatter(buf)) do
-            if #formatter.resolved > 0 then
-                have = true
-                lines[#lines + 1] = "\n# " .. formatter.name .. (formatter.active and " ***(active)***" or "")
-                for _, line in ipairs(formatter.resolved) do
-                    lines[#lines + 1] = string.format("- [%s] **%s**", formatter.active and "x" or " ", line)
-                end
-            end
+conform.setup({
+    default_format_opts = {
+        timeout_ms = timeout_ms,
+        lsp_format = "fallback",
+    },
+    -- Set `vim.g.autoformat` or `vim.b.autoformat` to false to disable this.
+    format_on_save = function(buf)
+        local enabled = vim.b[buf].autoformat
+        if enabled == nil then
+            enabled = vim.g.autoformat ~= false
+        end
+        if not enabled then
+            return
         end
 
-        if not have then
-            lines[#lines + 1] = "\n***No formatters available for this buffer.***"
+        if vim.bo[buf].filetype == "zig" then
+            organize_zig_imports(buf)
         end
+        return {}
+    end,
+    formatters_by_ft = {
+        astro = { "prettier" },
+        bash = { "shfmt" },
+        c = { "clang-format" },
+        cmake = { "cmake_format" },
+        cpp = { "clang-format" },
+        css = web,
+        go = { "goimports", "gofumpt" },
+        html = manual,
+        javascript = web,
+        javascriptreact = web,
+        json = web,
+        jsonc = web,
+        less = manual,
+        lua = { "stylua" },
+        markdown = web,
+        meson = { "meson" },
+        opentofu = { "tofu_fmt" },
+        ["opentofu-vars"] = { "tofu_fmt" },
+        php = manual,
+        scss = manual,
+        sh = { "shfmt" },
+        toml = { "taplo" },
+        typescript = web,
+        typescriptreact = web,
+        yaml = web,
+        ["yaml.ansible"] = web,
+        zig = { "zigfmt" },
+    },
+    formatters = {
+        ["clang-format"] = {
+            prepend_args = { "--fallback-style=none" },
+        },
+        cmake_format = {
+            cwd = require("conform.util").root_file({
+                ".cmake-format.json",
+                ".cmake-format.py",
+                ".cmake-format.yaml",
+                "cmake-format.json",
+                "cmake-format.py",
+                "cmake-format.yaml",
+            }),
+            append_args = function(self, ctx)
+                return self.cwd(self, ctx) and {} or { "--line-width", "100", "--tab-size", "4" }
+            end,
+        },
+        oxfmt = {
+            append_args = function(self, ctx)
+                return self.cwd(self, ctx) and {} or { "--config", vim.fn.stdpath("config") .. "/oxfmtrc.json" }
+            end,
+        },
+        prettier = { require_cwd = true },
+    },
+})
 
-        vim.notify(table.concat(lines, "\n"), is_formatter_enabled(buf) and vim.log.levels.INFO or vim.log.levels.WARN)
-    end, { desc = "Show info about the formatters for the current buffer" })
+---@param args vim.api.keyset.create_user_command.command_args
+local function format(args)
+    local range
+    if args.range > 0 then
+        local last = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1]
+        range = { start = { args.line1, 0 }, ["end"] = { args.line2, #last } }
+    end
+    conform.format({ lsp_format = "fallback", range = range })
 end
+
+vim.api.nvim_create_user_command("Format", format, { range = true, desc = "Format selection or buffer" })
+vim.api.nvim_create_user_command("Fmt", format, { range = true, desc = "Format selection or buffer" })
 
 function _G.formatexpr()
     if vim.api.nvim_get_mode().mode:match("^[iR]") then
@@ -282,5 +133,3 @@ function _G.formatexpr()
 
     return conform.formatexpr()
 end
-
-return M
