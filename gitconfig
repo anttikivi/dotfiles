@@ -1,0 +1,14 @@
+[user]
+	name = Antti Kivi
+	email = antti@anttikivi.com
+	signingkey = A6274DA55A6868091EB573E8C0660739DD65FF31!
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+[core]
+	excludesfile = /Users/anttikivi/.gitignore_global
+[gpg]
+	program = gpg
+[includeIf "gitdir:~/src/visiosto/"]
+	path = ~/.gitconfig_visiosto
