@@ -9,6 +9,12 @@
 "~/.gnupg/gpg-agent.conf" = "gpg-agent.conf"
 "~/.gnupg/dirmngr.conf" = "dirmngr.conf"
 
+"~/.ssh" = { permissions = "0700" }
+"~/.ssh/config" = "ssh/config"
+"~/.ssh/codeberg.pub" = "ssh/codeberg.pub"
+"~/.ssh/github.pub" = "ssh/github.pub"
+"~/.ssh/sourcehut.pub" = "ssh/sourcehut.pub"
+
 "~/.zprofile" = "zprofile"
 "~/.zshenv" = "zshenv"
 "~/.zshrc" = "zshrc"

@@ -1,0 +1,19 @@
+Host *
+    AddKeysToAgent yes
+    IdentitiesOnly yes
+
+Host codeberg.org
+    User git
+    IdentityFile ~/.ssh/codeberg.pub
+
+Host github.com
+    User git
+    IdentityFile ~/.ssh/github.pub
+
+Host git.sr.ht
+    User git
+    IdentityFile ~/.ssh/sourcehut.pub
+
+Match all
+    Include config.local
+    Include ~/src/visiosto/infra/ssh_config
