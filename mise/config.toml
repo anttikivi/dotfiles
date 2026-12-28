@@ -42,6 +42,7 @@ prettier = "latest"
   "ansible-core",
 ] }
 "pypi:clang-format" = "latest"
+"pypi:clang-tidy" = "latest"
 "pypi:cmake-language-server" = { version = "latest", python = "3.13", with = [
   "pygls<2",
 ] }
