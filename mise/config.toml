@@ -13,7 +13,7 @@ credential_command = "gh auth token"
 go = "latest"
 node = "lts"
 uv = "latest"
-zig = "0.16"  # Keep the same version as zls.
+zig = "latest"
 
 # Editor
 neovim = "latest"
@@ -26,7 +26,7 @@ opentofu = "latest"
 # Language servers
 lua-language-server = "latest"
 rust-analyzer = "latest"
-zls = "0.16"
+zls = "latest"
 "github:JCWasmx86/mesonlsp" = "latest"
 "github:clangd/clangd" = "latest"
 "aqua:opentofu/tofu-ls" = "latest"
