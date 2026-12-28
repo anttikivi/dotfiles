@@ -1,4 +1,14 @@
 [dotfiles]
+"~/.gitconfig" = "gitconfig"
+"~/.gitconfig_visiosto" = "gitconfig_visiosto"
+"~/.gitignore_global" = "gitignore_global"
+
+"~/.gnupg" = { permissions = "0700" }
+"~/.gnupg/common.conf" = { content = "use-keyboxd\n", create_if_missing = true }
+"~/.gnupg/gpg.conf" = "gpg.conf"
+"~/.gnupg/gpg-agent.conf" = "gpg-agent.conf"
+"~/.gnupg/dirmngr.conf" = "dirmngr.conf"
+
 "~/.zprofile" = "zprofile"
 "~/.zshenv" = "zshenv"
 "~/.zshrc" = "zshrc"

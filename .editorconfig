@@ -9,8 +9,8 @@ trim_trailing_whitespace = true
 insert_final_newline = true
 max_line_length = off
 
-[*.{yaml,yaml.j2,,yml,yml.j2}]
+[*.{yaml,yml}]
 indent_size = 2
 
-[Makefile]
+[{Makefile,gitconfig*}]
 indent_style = tab
