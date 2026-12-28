@@ -8,13 +8,13 @@
 
 "~/.gnupg" = { permissions = "0700" }
 "~/.gnupg/common.conf" = { content = "use-keyboxd\n", create_if_missing = true }
+"~/.gnupg/dirmngr.conf" = "dirmngr.conf"
 "~/.gnupg/gpg.conf" = "gpg.conf"
 "~/.gnupg/gpg-agent.conf" = "gpg-agent.conf"
-"~/.gnupg/dirmngr.conf" = "dirmngr.conf"
 
 "~/.ssh" = { permissions = "0700" }
-"~/.ssh/config" = "ssh/config"
 "~/.ssh/codeberg.pub" = "ssh/codeberg.pub"
+"~/.ssh/config" = "ssh/config"
 "~/.ssh/github.pub" = "ssh/github.pub"
 "~/.ssh/sourcehut.pub" = "ssh/sourcehut.pub"
 
@@ -23,8 +23,8 @@
 "~/.zshrc" = "zshrc"
 
 [tasks.format]
-description = "Format the Neovim configuration"
-run = "stylua nvim"
+description = "Format the configuration"
+run = ["stylua nvim", "taplo fmt **/*.toml"]
 
 [tasks.lint]
 description = "Check the Neovim configuration"

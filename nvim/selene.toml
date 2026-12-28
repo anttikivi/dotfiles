@@ -2,6 +2,6 @@ std = "vim"
 
 [rules]
 global_usage = "allow"
-multiple_statements = "allow"
 incorrect_standard_library_use = "allow"
 mixed_table = "allow"
+multiple_statements = "allow"
