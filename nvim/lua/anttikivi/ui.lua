@@ -98,14 +98,27 @@ end
 ---@param buf integer
 local function update_dir_git_status(buf)
     local dir = vim.api.nvim_buf_get_name(buf)
+    -- For example, zip files also use `dir.lua` listings.
+    if vim.fn.isdirectory(dir) == 0 then
+        return
+    end
+
     local gen = (vim.b[buf].dir_git_gen or 0) + 1
     vim.b[buf].dir_git_gen = gen
 
+    -- Whether the listing is gone or there is a newer update.
+    local function is_stale()
+        return not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].dir_git_gen ~= gen
+    end
+
     git(dir, { "rev-parse", "--show-prefix" }, function(prefix)
+        if is_stale() then
+            return
+        end
+
         prefix = prefix:gsub("\n$", "")
         git(dir, { "status", "--porcelain=v1", "-z", "--untracked-files=normal", "--", "." }, function(stdout)
-            -- Skip if there is a newer update.
-            if not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].dir_git_gen ~= gen then
+            if is_stale() then
                 return
             end
 

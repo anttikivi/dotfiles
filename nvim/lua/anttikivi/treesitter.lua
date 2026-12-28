@@ -44,6 +44,7 @@ for i, l in ipairs(parsers) do
         autocmd_pattern[i] = l
     end
 end
+autocmd_pattern[#autocmd_pattern + 1] = "yaml.ansible"
 
 vim.api.nvim_create_autocmd("FileType", {
     pattern = autocmd_pattern,

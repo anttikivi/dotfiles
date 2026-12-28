@@ -272,20 +272,15 @@ function M.init()
 end
 
 function _G.formatexpr()
-    local use_conform = false
-    ---@type vim.pack.PlugData[]
-    local plugins = vim.pack.get()
-    for _, p in ipairs(plugins) do
-        if p.spec.name == "conform.nvim" and p.active then
-            use_conform = true
-        end
+    if vim.api.nvim_get_mode().mode:match("^[iR]") then
+        return 1
+    end
+    local formatters, lsp = conform.list_formatters_to_run(0)
+    if #formatters == 0 and not lsp then
+        return 1
     end
 
-    if use_conform then
-        return require("conform").formatexpr()
-    end
-
-    return vim.lsp.formatexpr({ timeout_ms = M.formatting_timeout_ms })
+    return conform.formatexpr()
 end
 
 return M

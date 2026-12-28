@@ -1,4 +1,6 @@
 [dotfiles]
+"~/.config/nvim" = "nvim"
+
 "~/.gitconfig" = "gitconfig"
 "~/.gitconfig_visiosto" = "gitconfig_visiosto"
 "~/.gitignore_global" = "gitignore_global"

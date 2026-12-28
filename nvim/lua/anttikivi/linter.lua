@@ -1,5 +1,4 @@
 local ak = require("anttikivi")
-local root = require("anttikivi.root")
 local lint = require("lint")
 
 ---@class anttikivi.Linter : lint.Linter
@@ -17,6 +16,13 @@ local function find_eslint(dirname)
     return vim.fs.find("node_modules/.bin/eslint", { path = dirname, upward = true })[1]
 end
 
+---Find the closest Selene config for a file.
+---@param dirname string
+---@return string?
+local function find_selene_config(dirname)
+    return vim.fs.find("selene.toml", { path = dirname, upward = true })[1]
+end
+
 ---@type table<string, anttikivi.Linter>
 local linters = {
     eslint = {
@@ -32,13 +38,17 @@ local linters = {
     selene = {
         args = {
             "--config",
-            vim.fs.find({ "selene.toml" }, { path = root.get({ normalize = true }), upward = true })[1],
+            function()
+                return find_selene_config(vim.fs.dirname(vim.api.nvim_buf_get_name(0))) --[[@as string]]
+            end,
             "--display-style",
             "json",
             "-",
         },
-        condition = function()
-            return vim.fs.find({ "selene.toml" }, { path = root.get({ normalize = true }), upward = true })[1]
+        ---@param ctx { dirname: string }
+        ---@return boolean
+        condition = function(ctx)
+            return find_selene_config(ctx.dirname) ~= nil
         end,
     },
     yamllint = {

@@ -155,12 +155,6 @@ function M.init()
         end
     end)
 
-    M.on_attach(function(client, buffer)
-        if client:supports_method("textDocument/completion") then
-            vim.lsp.completion.enable(true, client.id, buffer, { autotrigger = true })
-        end
-    end)
-
     formatter.register({
         name = "LSP",
         primary = true,
