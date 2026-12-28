@@ -22,6 +22,113 @@
 "~/.zshenv" = "zshenv"
 "~/.zshrc" = "zshrc"
 
+[bootstrap.macos]
+command_line_tools = true
+
+# mise installs these before the global tools in mise/config.toml. Packages that I
+# would rather not publish are in mise.local.toml, which Git ignores.
+[bootstrap.packages]
+# Shell and Git
+"brew:bash" = "latest"
+"brew:fd" = "latest"
+"brew:fzf" = "latest"
+"brew:gh" = "latest"      # mise gets its GitHub token from this.
+"brew:git" = "latest"
+"brew:jq" = "latest"
+"brew:ripgrep" = "latest"
+"brew:zoxide" = "latest"
+
+# Development
+"brew-cask:claude-code" = "latest"
+"brew-cask:docker-desktop" = "latest"
+"brew:cloc" = "latest"
+"brew:cmake" = "latest"
+"brew:composer" = "latest"
+"brew:cppcheck" = "latest"
+"brew:ninja" = "latest"
+"brew:php" = "latest"
+
+# Encryption and SSH keys
+"brew:age" = "latest"
+"brew:gnupg" = "latest"
+"brew:pinentry-mac" = "latest"
+"brew:proton-pass-cli" = "latest"
+
+# Browsers, mail and chat
+"brew-cask:discord" = "latest"
+"brew-cask:firefox" = "latest"
+"brew-cask:google-chrome" = "latest"
+"brew-cask:helium-browser" = "latest"
+"brew-cask:proton-mail" = "latest"
+"brew-cask:signal" = "latest"
+"brew-cask:telegram" = "latest"
+"brew-cask:thunderbird" = "latest"
+"brew-cask:zoom" = "latest"
+
+# Notes, files and documents
+"brew-cask:joplin" = "latest"
+"brew-cask:libreoffice" = "latest"
+"brew-cask:nextcloud" = "latest"
+"brew-cask:obsidian" = "latest"
+"brew-cask:proton-drive" = "latest"
+
+# Media and design
+"brew-cask:affinity" = "latest"
+"brew-cask:elgato-studio" = "latest"
+"brew-cask:obs" = "latest"
+"brew-cask:vlc" = "latest"
+
+# Desktop
+"brew-cask:font-symbols-only-nerd-font" = "latest"
+"brew-cask:logi-options+" = "latest"
+"brew-cask:spaceman" = "latest"
+
+# After changing these, run `killall Dock Finder`. Keyboard, pointer and window
+# settings need a new login.
+[bootstrap.settings.macos.dock]
+autohide = true
+mru_spaces = false
+tilesize = 24
+
+[bootstrap.settings.macos.finder]
+preferred_view_style = "list"
+show_extensions_warning = false
+show_pathbar = true
+
+[bootstrap.settings.macos.keyboard]
+automatic_capitalization = false
+automatic_spelling_correction = false
+initial_key_repeat = 15
+key_repeat = 2
+press_and_hold = false
+
+# Settings that mise has no name for.
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+AppleShowAllExtensions = true
+NSAutomaticDashSubstitutionEnabled = false
+NSAutomaticPeriodSubstitutionEnabled = false
+NSAutomaticQuoteSubstitutionEnabled = false
+WebAutomaticSpellingCorrectionEnabled = false
+"com.apple.mouse.scaling" = 0.6875
+"com.apple.trackpad.scaling" = 0.875
+
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+expose-group-apps = true
+launchanim = false
+minimize-to-application = true
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+NewWindowTarget = "PfHm"                # Home
+ShowExternalHardDrivesOnDesktop = false
+ShowRemovableMediaOnDesktop = false
+
+[bootstrap.settings.macos.defaults."com.apple.HIToolbox"]
+AppleFnUsageType = 0 # The Globe key does nothing.
+
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
+EnableTiledWindowMargins = false
+EnableTilingByEdgeDrag = false
+
 [tasks.format]
 description = "Format the configuration"
 run = ["stylua nvim", "taplo fmt **/*.toml"]
