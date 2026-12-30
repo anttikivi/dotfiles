@@ -1,5 +1,2 @@
 *.swp
 .DS_Store
-# Only the ctags file in the root of a repository, not directories.
-/tags
-!/tags/

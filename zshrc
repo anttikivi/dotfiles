@@ -48,7 +48,6 @@ if [[ -r "${GCLOUD_SDK_DIR}/completion.zsh.inc" ]]; then
     source "${GCLOUD_SDK_DIR}/completion.zsh.inc"
 fi
 
-# Find the repository through the ~/.zshrc symlink.
 dotfiles="${${(%):-%x}:A:h}"
 for file in keybindings prompt aliases; do
     source "${dotfiles}/zsh/${file}.zsh"
